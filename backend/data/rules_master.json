@@ -1,0 +1,194 @@
+{
+  "rules_meta": {
+    "version": "2025.12_Supreme_Law_V1",
+    "standard_source": ["GB/T 9704-2012", "宝武新钢集团公文规范2025版"],
+    "description": "公文格式通用校验底库（物理铁律）"
+  },
+  "global_layout": {
+    "page_setup": {
+      "paper_size": "A4",
+      "margins_cm": {
+        "top": 3.3,
+        "bottom": 3.3,
+        "left": 2.8,
+        "right": 2.6
+      },
+      "header_distance_cm": 1.5,
+      "footer_distance_cm": 2.8
+    },
+    "line_spacing": {
+      "standard_body_pt": 29.0,
+      "rule": "EXACTLY",
+      "min_header_spacing_pt": 25.0
+    }
+  },
+  "header_physical_logic": {
+    "vertical_spacing": {
+      "above_red_header_lines": 4,
+      "between_header_and_separator_lines": 2,
+      "id_line_to_separator_mm": 4.0
+    },
+    "dispatch_id_alignment": {
+      "has_signer_logic": {
+        "condition": "识别结果为‘报送类’或包含‘签发人’",
+        "id_align": "LEFT",
+        "signer_align": "RIGHT",
+        "signer_right_gap_chars": 1
+      },
+      "no_signer_logic": {
+        "condition": "识别结果为‘下行/内部文’或无‘签发人’",
+        "id_align": "CENTER"
+      }
+    },
+    "separator_line": {
+      "color_hex": "FF0000",
+      "thickness_mm": [0.35, 0.5],
+      "width_type": "FULL_CONTENT_WIDTH"
+    }
+  },
+  "typography_fingerprints": {
+    "fonts": {
+      "body": "仿宋_GB2312",
+      "title": "方正小标宋简体",
+      "signer_label": "3号仿宋_GB2312",
+      "signer_name": "3号楷体_GB2312",
+      "doc_id": "3号仿宋_GB2312",
+      "level_1_heading": "黑体",
+      "level_2_heading": "楷体_GB2312",
+      "table_content": "宋体"
+    },
+    "hierarchy_validator": [
+      {
+        "level": 1,
+        "prefix": "一、",
+        "font": "黑体",
+        "suffix_prohibited": ["。", "；", "："]
+      },
+      {
+        "level": 2,
+        "prefix": "（一）",
+        "font": "楷体_GB2312"
+      },
+      {
+        "level": 3,
+        "prefix": "1.",
+        "font": "仿宋_GB2312",
+        "bold": true
+      },
+      {
+        "level": 4,
+        "prefix": "(1)",
+        "font": "仿宋_GB2312"
+      }
+    ]
+  },
+  "body_structure_rules": {
+    "title_area": {
+      "gap_below_separator_lines": 2,
+      "alignment": "CENTER",
+      "multi_line_shape": ["梯形", "菱形"],
+      "semantic_break_prohibited": true
+    },
+    "addressee_area": {
+      "gap_below_title_lines": 1,
+      "indent_chars": 0,
+      "suffix": "："
+    },
+    "paragraph_format": {
+      "first_line_indent_chars": 2,
+      "alignment": "JUSTIFIED"
+    },
+    "appendix_format": {
+      "gap_below_body_lines": 1,
+      "label": "附件：",
+      "no_punctuation_at_end": true,
+      "multi_line_align": "FIRST_CHAR_ALIGN"
+    }
+  },
+  "signature_date_rules": {
+    "date_format": "YYYY年MM月DD日",
+    "date_no_leading_zero": true,
+    "date_right_indent_chars": 4,
+    "stamp_logic": "居中下压发文机关署名和成文日期",
+    "gap_above_signature_lines": 2
+  },
+  "page_number_rules": {
+    "font": "4号半角宋体",
+    "format": "— n —",
+    "distance_from_bottom_mm": 7.0,
+    "first_page_visible": false,
+    "position_logic": {
+      "standard": "ALTERNATING_SIDES",
+      "meeting_minutes": "CENTER"
+    }
+  },
+  "record_area_rules": {
+    "must_on_even_page": true,
+    "position": "BOTTOM_OF_LAST_PAGE",
+    "must_have_separator": true,
+    "copy_to_suffix": "。",
+    "cc_format": {
+      "font": "4号仿宋体",
+      "left_right_margin_chars": 1,
+      "line_alignment": "FIRST_CHAR_ALIGN",
+      "end_with_period": true
+    },
+    "distribution_format": {
+      "font": "4号仿宋体",
+      "distribution_left_margin_chars": 1,
+      "date_right_margin_chars": 1,
+      "use_arabic_numerals": true
+    }
+  },
+  "prohibited_items_intercept": [
+    "严禁出现‘此页无正文’标识",
+    "严禁一级标题孤立在页面最后一行",
+    "发文字号严禁加‘第’字",
+    "发文字号序号严禁编虚位（如01号）",
+    "正文非标题部分严禁加粗",
+    "严禁通过调整行距强行空行凑页数",
+    "严禁表格下面太空",
+    "严禁表格换页没表头",
+    "严禁标点符号不规范",
+    "严禁附件标题跟正文标题不一致",
+    "严禁表头另设颜色",
+    "严禁落款不规范",
+    "严禁报告与请示混淆不清",
+    "严禁生造或乱用文种",
+    "严禁上下级机关联合行文",
+    "严禁平级之间使用上行或下行文种",
+    "严禁上级给下级滥发指示",
+    "严禁行文给领导者个人"
+  ],
+  "document_processing_rules": {
+    "response_time": {
+      "normal": "当天必联系、三天必回应、七天必办结",
+      "urgent": "三不过夜（本部门工作不过夜、本部门会签不过夜、批复拟稿上报不过夜）"
+    },
+    "style_requirements": {
+      "concise": true,
+      "practical": true,
+      "novel": true,
+      "politically_correct": true,
+      "ideologically_correct": true,
+      "policy_correct": true,
+      "targeted": true,
+      "operable": true
+    },
+    "department_review": {
+      "multiple_clerks": "外发前一定要先流转给本部门文书审核后再外发",
+      "urgency_level": "非必要情况，一律选‘一般’，如需选‘加急’、‘特急’需经部门领导同意"
+    },
+    "format_standards": {
+      "for_leadership": "按国标排版",
+      "company_level_documents": "需等公司领导签发后再把最后一稿word发给公司文书"
+    }
+  },
+  "abbreviation_rules": {
+    "新余钢铁集团有限公司": "新钢集团",
+    "新余钢铁股份有限公司": "新钢股份",
+    "中共新余钢铁集团有限公司委员会": "新钢集团党委",
+    "中共新余钢铁股份有限公司委员会": "新钢股份党委"
+  }
+
+}
