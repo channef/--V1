@@ -1,0 +1,139 @@
+{
+  "rules_meta": {
+    "version": "2025.12_Supreme_Law_V1",
+    "standard_source": ["GB/T 9704-2012", "宝武新钢集团公文规范2025版"],
+    "description": "公文格式通用校验底库（物理铁律）"
+  },
+  "global_layout": {
+    "page_setup": {
+      "paper_size": "A4",
+      "margins_cm": {
+        "top": 3.3,
+        "bottom": 3.3,
+        "left": 2.8,
+        "right": 2.6
+      },
+      "header_distance_cm": 1.5,
+      "footer_distance_cm": 2.8
+    },
+    "line_spacing": {
+      "standard_body_pt": 29.0,
+      "rule": "EXACTLY",
+      "min_header_spacing_pt": 25.0
+    }
+  },
+  "header_physical_logic": {
+    "vertical_spacing": {
+      "above_red_header_lines": 4,
+      "between_header_and_separator_lines": 2,
+      "id_line_to_separator_mm": 4.0
+    },
+    "dispatch_id_alignment": {
+      "has_signer_logic": {
+        "condition": "识别结果为‘报送类’或包含‘签发人’",
+        "id_align": "LEFT",
+        "signer_align": "RIGHT",
+        "signer_right_gap_chars": 1
+      },
+      "no_signer_logic": {
+        "condition": "识别结果为‘下行/内部文’或无‘签发人’",
+        "id_align": "CENTER"
+      }
+    },
+    "separator_line": {
+      "color_hex": "FF0000",
+      "thickness_mm": [0.35, 0.5],
+      "width_type": "FULL_CONTENT_WIDTH"
+    }
+  },
+  "typography_fingerprints": {
+    "fonts": {
+      "body": "仿宋_GB2312",
+      "title": "方正小标宋简体",
+      "signer_label": "3号仿宋_GB2312",
+      "signer_name": "3号楷体_GB2312",
+      "doc_id": "3号仿宋_GB2312",
+      "level_1_heading": "黑体",
+      "level_2_heading": "楷体_GB2312",
+      "table_content": "宋体"
+    },
+    "hierarchy_validator": [
+      {
+        "level": 1,
+        "prefix": "一、",
+        "font": "黑体",
+        "suffix_prohibited": ["。", "；", "："]
+      },
+      {
+        "level": 2,
+        "prefix": "（一）",
+        "font": "楷体_GB2312"
+      },
+      {
+        "level": 3,
+        "prefix": "1.",
+        "font": "仿宋_GB2312",
+        "bold": true
+      },
+      {
+        "level": 4,
+        "prefix": "(1)",
+        "font": "仿宋_GB2312"
+      }
+    ]
+  },
+  "body_structure_rules": {
+    "title_area": {
+      "gap_below_separator_lines": 2,
+      "alignment": "CENTER",
+      "multi_line_shape": ["梯形", "菱形"],
+      "semantic_break_prohibited": true
+    },
+    "addressee_area": {
+      "gap_below_title_lines": 1,
+      "indent_chars": 0,
+      "suffix": "："
+    },
+    "paragraph_format": {
+      "first_line_indent_chars": 2,
+      "alignment": "JUSTIFIED"
+    },
+    "appendix_format": {
+      "gap_below_body_lines": 1,
+      "label": "附件：",
+      "no_punctuation_at_end": true,
+      "multi_line_align": "FIRST_CHAR_ALIGN"
+    }
+  },
+  "signature_date_rules": {
+    "date_format": "YYYY年MM月DD日",
+    "date_no_leading_zero": true,
+    "date_right_indent_chars": 4,
+    "stamp_logic": "居中下压发文机关署名和成文日期",
+    "gap_above_signature_lines": 2
+  },
+  "page_number_rules": {
+    "font": "4号半角宋体",
+    "format": "— n —",
+    "distance_from_bottom_mm": 7.0,
+    "first_page_visible": false,
+    "position_logic": {
+      "standard": "ALTERNATING_SIDES",
+      "meeting_minutes": "CENTER"
+    }
+  },
+  "record_area_rules": {
+    "must_on_even_page": true,
+    "position": "BOTTOM_OF_LAST_PAGE",
+    "must_have_separator": true,
+    "copy_to_suffix": "。"
+  },
+  "prohibited_items_intercept": [
+    "严禁出现‘此页无正文’标识",
+    "严禁一级标题孤立在页面最后一行",
+    "发文字号严禁加‘第’字",
+    "发文字号序号严禁编虚位（如01号）",
+    "正文非标题部分严禁加粗",
+    "严禁通过调整行距强行空行凑页数"
+  ]
+}

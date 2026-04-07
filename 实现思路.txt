@@ -1,0 +1,191 @@
+公文格式校验系统技术规范 (v2025.12)
+1. 核心数据资产 (Data Assets)
+1.1 公文最高法规则库 (rules_master.json)
+这是物理格式校验的唯一准则。任何不符项标记为 🔴 高危错误 (RED)。
+code
+JSON
+{
+  "global_layout": {
+    "margins_cm": { "top": 3.3, "bottom": 3.3, "left": 2.8, "right": 2.6 },
+    "line_spacing": { "standard_pt": 29.0, "rule": "EXACTLY" }
+  },
+  "typography": {
+    "fonts": {
+      "body": "仿宋_GB2312",
+      "title": "方正小标宋简体",
+      "level_1_heading": "黑体",
+      "level_2_heading": "楷体_GB2312"
+    },
+    "hierarchy_validator": ["一、", "（一）", "1.", "(1)"]
+  },
+  "header_v_spacing": {
+    "above_red_header": 4,
+    "header_to_separator_gap": 2,
+    "id_line_to_separator_mm": 4.0
+  },
+  "signature_date": {
+    "format": "YYYY年MM月DD日",
+    "right_indent_chars": 4,
+    "no_leading_zero": true
+  }
+}
+1.2 模板特征指纹库 (template_fingerprints.json)
+用于自动识别文档类型。系统应按优先级匹配，匹配成功后加载对应的 逻辑必填项。
+code
+JSON
+{
+  "templates": [
+    {
+      "id": "meeting_minutes",
+      "match": { "font": "华文新魏", "text": "会 议 纪 要" },
+      "logic": { "required": ["主持人", "报：", "送："], "page_num": "CENTER" }
+    },
+    {
+      "id": "baowu_request",
+      "match": { "ending": "以上，请示。", "addressee": "集团公司：" },
+      "logic": { "required": ["签发人", "发文字号"], "id_align": "LEFT" }
+    },
+    {
+      "id": "internal_notice",
+      "match": { "header": "新余钢铁集团有限公司", "no_keywords": ["以上，请示"] },
+      "logic": { "required": ["发文字号"], "id_align": "CENTER", "prohibit": ["签发人"] }
+    }
+    // ...以此类推扩展至16个模板
+  ]
+}
+2. 校验引擎逻辑流 (Validation Flow)
+Step 1: 自动模板识别 (Template Router)
+提取前 10 段文本和字体样式。
+对比 template_fingerprints.json。
+若匹配成功，锁定 TemplateID；若不成功，提示“未知模板”，默认按通用公文标准校验。
+Step 2: 物理格式校验 (Hard Rule Check - 🔴 RED)
+后端通过解析 docx XML 执行：
+字体精准指纹： 检查 w:eastAsia 属性。必须是 仿宋_GB2312，非 GB2312 版本（如“仿宋”）即报错。
+垂直间距： 计算空段落数量。红头上空必须 4 个空段落；红头与横线间必须 2 个空段落。
+动态对齐：
+若模板要求有“签发人”：检查发文字号是否 LEFT，签发人是否 RIGHT 且空一字。
+若无签发人：检查发文字号是否 CENTER。
+Step 3: AI 语义校验 (LLM Logical Audit - 🟡 YELLOW / 🔵 BLUE)
+将当前年份 new Date().getFullYear() 传入 AI。
+AI 提示词 (Prompt):
+你是公文审计专家。当前年份是 {current_year}。
+🟡 警告 (Yellow):
+检查日期：如果公文日期年份不是 {current_year}，标记为日期错误。
+检查一致性：正文提到的附件名必须出现在附件清单中。
+检查文种：请示必须有“以上，请示。”，报告必须有“以上，报告。”。
+🔵 建议 (Blue):
+简称替换：发现“新余钢铁集团有限公司”建议改为“新钢集团”。
+语气优化：识别非公文用语（我、觉得、大概）。
+3. UI 交互方案 (UI/UX)
+3.1 三色报错列表
+在侧边栏显示 CheckReport 组件，按严重程度分类：
+🔴 格式错误 (N): "字体不符合GB2312标准"、"页边距错误"。
+🟡 逻辑警告 (M): "会议日期年份(2024)不属于当前年份"、"缺少文种结束语"。
+🔵 优化建议 (X): "建议使用标准简称新钢股份"。
+3.2 深度锚点链接
+点击任意错误条目，左侧预览区应：
+自动滚动到对应段落。
+使用高亮底色（红/黄/蓝）标出问题区域。
+4. 教 Claude Code 修改的具体指令
+你可以按以下顺序对 Claude Code 发令：
+重构数据层： "Create a constants.ts or rules.json using the 'Supreme Law' and 'Template Fingerprints' from the spec."
+修改解析逻辑： "Update the docx parser to extract not just text, but exact font names (w:eastAsia) and the count of empty paragraphs for spacing validation."
+注入 AI 逻辑： "Refactor the AI service. Capture the system year and inject it into the prompt. Update the response parser to categorize issues into Red, Yellow, and Blue tiers."
+更新前端： "Update the UI to display a tiered report with tabs for Red, Yellow, and Blue issues. Add high-light functional when clicking an error card."
+关键点提醒： 告诉 Claude Code 务必处理“发文字号居中/靠左”的 if/else 逻辑，这是公文版头的精髓。
+
+
+
+
+
+系统实现逻辑指引手册
+
+这是一份专门为 Claude Code（或任何开发团队）准备的 《系统实现逻辑指引手册》。它描述了如何将之前定义的两个 JSON 规则库转化为高效、准确的后端校验引擎。
+你可以将此文档命名为 IMPLEMENTATION_GUIDE.md。
+公文校验系统：识别与适配逻辑实现指引
+1. 核心任务目标
+开发一个 ValidationEngine 类，该类能够自动识别用户上传文档所属的模板（16选1），并结合“最高法”物理规则与“大模型”语义规则，输出分级错误报告。
+2. 逻辑执行流程 (Pipeline)
+第一阶段：多维特征识别 (Identify)
+系统加载用户上传的 docx 后，需执行 identifyTemplate() 函数：
+红头文本检索： 提取文档第 4-6 段文本。
+逻辑：匹配 template_fingerprints.json 中的 header_text。
+字体指纹匹配： 检索是否有样式名为 华文新魏 且字号巨大的段落。
+逻辑：命中则判定为《会议纪要》或《专报》。
+排除法 (Exclusion)：
+如果红头包含“新余钢铁集团有限公司”：
+检查末尾是否有“以上，请示。” -> 命中则为 T7。
+检查发文字号行是否有“签发人” -> 命中则为报送类，否则为内部类 T5。
+第二阶段：规则合体与上下文加载 (Load Context)
+一旦确定 TemplateID：
+物理底色： 从 rules_master.json 加载 global_layout（页边距、行间距）。
+动态开关： 根据模板逻辑加载开关：
+requires_signer: 若为 True，启动“字号靠左、签发人靠右”的校验算法。
+id_alignment: 若为 CENTER，启动“字号水平居中”的校验算法。
+3. 关键技术点实现逻辑 (Technical Logic)
+3.1 物理高度与空行的精确计算
+不可直接数回车！ 用户可能通过行间距造假。
+实现算法：
+code
+Python
+def check_spacing(paragraphs, required_count, standard_line_height=29):
+    actual_height = 0
+    for p in paragraphs:
+        # 累加：行间距 + 段前距 + 段后距
+        actual_height += (p.line_spacing + p.space_before + p.space_after)
+    
+    target_height = required_count * standard_line_height
+    # 允许 5% 的物理误差范围
+    return abs(actual_height - target_height) < (target_height * 0.05)
+3.2 发文字号的动态对齐算法
+这是公文版头的精髓，需处理 Case A 和 Case B：
+IF requires_signer is True:
+检查该段落 p.alignment 是否为 LEFT (0)。
+检查段落内部是否存在两个 Run：第一个包含字号，第二个包含“签发人”。
+验证“签发人姓名”的最后一个字符，其 Y 坐标是否位于版心右边缘左侧约 1 个汉字位（通过 right_indent 或空格数判定）。
+ELSE (Internal Document):
+检查该段落 p.alignment 是否为 CENTER (1)。
+检查段落内严禁出现“签发人”关键字。
+3.3 字体指纹的“硬校验”
+普通 run.font.name 可能失效，必须解析底层 XML：
+逻辑： 遍历全文 Run，读取 w:rPr/w:rFonts 的 w:eastAsia 属性。
+判定：
+标准：仿宋_GB2312。
+报错：如果是 仿宋（无后缀）或 华文仿宋，标记为 🔴 高危错误。
+4. AI 语义校验注入逻辑
+系统在调用大模型前，需构造“增强提示词”：
+动态年份获取：
+代码执行：current_year = date.today().year。
+注入："当前官方年份为 {current_year}，请检查公文日期是否过期。"
+附件一致性：
+提取正文所有包含“见附件”、“如下附件”的句子。
+提取末尾“附件说明”中的清单。
+让 AI 对比："请确认正文提到的 [附件名称] 是否全都在末尾清单中，名称是否一字不差。"
+5. UI 与报错反馈逻辑
+系统需返回一个结构化的 JSON 给前端：
+code
+JSON
+{
+  "template_identified": "T13 (新钢委-报宝武报告)",
+  "results": [
+    {
+      "tier": "RED",
+      "location": "Header_Area",
+      "issue": "红头上空仅3行",
+      "suggestion": "请增加一个回车，确保红头上部留出4行空白。"
+    },
+    {
+      "tier": "YELLOW",
+      "location": "Body_Ending",
+      "issue": "识别为报告类公文，但结尾缺失‘以上，报告。’",
+      "suggestion": "请在正文结束落款前，另起一段顶格书写结束语。"
+    }
+  ]
+}
+6. 给 Claude Code 的部署指令 (Cheat Sheet)
+你可以依次发送以下指令：
+指令 1： “按照 LOGIC_ARCHITECTURE.md 的思路，重构 DocumentProcessor 类，优先实现基于 template_fingerprints.json 的分类逻辑。”
+指令 2： “实现一个 PhysicalSpacingValidator，利用物理单位（pt/mm）换算来校验 PDF 要求的所有空行间距，不符合的报 RED 错误。”
+指令 3： “在 AI Service 中注入动态年份校验逻辑，并根据规则库中的标准简称，让 AI 识别并建议替换不标准的单位全称。”
+总结：
+这个实现方案将系统从“模糊的文本匹配”提升到了“精密的坐标级校验”。只要 Claude Code 遵循这个逻辑，就能开发出满足宝武集团严苛要求的公文工具。

@@ -1,0 +1,102 @@
+{
+  "version": "2025.12_Template_Set_V1",
+  "description": "16类公文模板身份识别指纹库",
+  "templates": [
+    {
+      "id": "T1",
+      "name": "拜访函类模板",
+      "triggers": { "title_keywords": ["拜", "访", "函"], "first_indent": 0 },
+      "logic": { "requires_contact_info": true, "id_alignment": "CENTER" }
+    },
+    {
+      "id": "T2",
+      "name": "呈批文模板",
+      "triggers": { "has_table": true, "mandatory_text": ["请示事项：", "具体内容："] },
+      "logic": { "check_table_font": "宋体", "prohibit_signer": true }
+    },
+    {
+      "id": "T3",
+      "name": "会议纪要",
+      "triggers": { "font_fingerprint": "华文新魏", "title_keywords": ["会", "议", "纪", "要"] },
+      "logic": { "page_number_align": "CENTER", "requires_host_space": true, "mandatory_ending": ["报：", "送："] }
+    },
+    {
+      "id": "T4",
+      "name": "全面对标找差工作专报",
+      "triggers": { "font_fingerprint": "华文新魏", "mandatory_text": ["全面对标找差", "工作专报"] },
+      "logic": { "requires_issue_number": true, "page_number_align": "CENTER" }
+    },
+    {
+      "id": "T5",
+      "name": "新钢.docx",
+      "triggers": { "header_text": "新余钢铁集团有限公司", "exclude_keywords": ["以上，请示", "以上，报告", "签发人"] },
+      "logic": { "id_alignment": "CENTER", "is_internal": true }
+    },
+    {
+      "id": "T6",
+      "name": "新钢-报宝武报告模板",
+      "triggers": { "header_text": "新余钢铁集团有限公司", "ending_wording": "以上，报告。", "addressee": "集团公司：" },
+      "logic": { "id_alignment": "LEFT", "requires_signer": true, "id_prefix": "新钢〔" }
+    },
+    {
+      "id": "T7",
+      "name": "新钢-报宝武请示模板",
+      "triggers": { "header_text": "新余钢铁集团有限公司", "ending_wording": "以上，请示。", "addressee": "集团公司：" },
+      "logic": { "id_alignment": "LEFT", "requires_signer": true, "id_prefix": "新钢〔" }
+    },
+    {
+      "id": "T8",
+      "name": "新钢-报省、市模板",
+      "triggers": { "header_text": "新余钢铁集团有限公司", "has_signer_line": true, "exclude_addressee": "集团公司：" },
+      "logic": { "id_alignment": "LEFT", "requires_signer": true, "font_standard": "GB_STRICT" }
+    },
+    {
+      "id": "T9",
+      "name": "新钢董.docx",
+      "triggers": { "header_text": "新余钢铁集团有限公司董事会", "id_prefix": "新钢董〔" },
+      "logic": { "id_alignment": "CENTER", "requires_board_signature": true }
+    },
+    {
+      "id": "T10",
+      "name": "新钢股.docx",
+      "triggers": { "header_text": "新余钢铁股份有限公司", "exclude_keywords": ["签发人"] },
+      "logic": { "id_alignment": "CENTER", "id_prefix": "新钢股〔" }
+    },
+    {
+      "id": "T11",
+      "name": "新钢股-报省、市模板",
+      "triggers": { "header_text": "新余钢铁股份有限公司", "has_signer_line": true },
+      "logic": { "id_alignment": "LEFT", "requires_signer": true }
+    },
+    {
+      "id": "T12",
+      "name": "新钢委.docx",
+      "triggers": { "header_text": "中共新余钢铁集团有限公司委员会", "exclude_keywords": ["以上，请示", "以上，报告"] },
+      "logic": { "id_alignment": "CENTER", "id_prefix": "新钢委〔" }
+    },
+    {
+      "id": "T13",
+      "name": "新钢委-报宝武报告模板",
+      "triggers": { "header_text": "中共新余钢铁集团有限公司委员会", "ending_wording": "以上，报告。" },
+      "logic": { "id_alignment": "LEFT", "requires_signer": true, "addressee": "中共中国宝武钢铁集团有限公司委员会：" }
+    },
+    {
+      "id": "T14",
+      "name": "新钢委-报宝武请示模板",
+      "triggers": { "header_text": "中共新余钢铁集团有限公司委员会", "ending_wording": "以上，请示。" },
+      "logic": { "id_alignment": "LEFT", "requires_signer": true, "addressee": "中共中国宝武钢铁集团有限公司委员会：" }
+    },
+    {
+      "id": "T15",
+      "name": "新钢委-报省、市模板",
+      "triggers": { "header_text": "中共新余钢铁集团有限公司委员会", "has_signer_line": true, "exclude_addressee": "中国宝武" },
+      "logic": { "id_alignment": "LEFT", "requires_signer": true }
+    },
+    {
+      "id": "T16",
+      "name": "新钢委-联合发文",
+      "triggers": { "is_joint": true, "header_structure": "TWO_COLUMN_TABLE" },
+      "logic": { "requires_dual_stamps": true, "id_alignment": "LEFT" }
+    }
+  ]
+}
